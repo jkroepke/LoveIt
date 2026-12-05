@@ -972,11 +972,17 @@ enableEmoji = true
   # {{< version 0.2.7 >}} Cookie consent config
   [params.cookieconsent]
     enable = false
+    # {{< version 0.4.3 >}} type of the banner ["info", "opt-in", "opt-out"], see "Cookie Consent and Analytics" below
+    type = "info"
     # text strings used for Cookie consent banner
     [params.cookieconsent.content]
       message = ""
       dismiss = ""
       link = ""
+      # {{< version 0.4.3 >}} the buttons of "opt-in" and "opt-out" and the button that opens the banner again
+      allow = ""
+      deny = ""
+      policy = ""
 
   # {{< version 0.4.3 changed >}} CDN config for third-party library files
   [params.cdn]
@@ -1409,6 +1415,33 @@ With `enableRobotsTXT = true`, `robots.txt` allows all crawlers.
 In the `production` environment it also links the sitemap at the `baseURL`, named after the `filename` of the [sitemap configuration](https://gohugo.io/configuration/sitemap/) (`sitemap.xml` by default).
 Crawlers only read `robots.txt` at the root of a host: when the `baseURL` has a path, such as `https://example.org/project/`, put the rules and the `Sitemap` line in the `robots.txt` at the root of the host instead.
 To add your own rules, or to drop the `Sitemap` line when you turn off the sitemap, copy `layouts/robots.txt` of the theme to `layouts/robots.txt` in your project and edit it.
+
+### 3.6 Cookie Consent and Analytics {#cookie-consent}
+
+{{< version 0.4.3 >}}
+
+`[params.cookieconsent]` shows the banner of the [cookieconsent](https://github.com/osano/cookieconsent) library. Its `type` is the option of the library with the same name:
+
+* `"info"` (the default) shows a notice with one "Got it!" button. It asks nothing, and the analytics of `[params.analytics]` load on every page at once, as before.
+* `"opt-in"` asks the visitor with "Allow" and "Decline", two buttons that look the same. The analytics scripts (Google Analytics, Fathom, Plausible, Yandex Metrica, GoatCounter, and those of a `layouts/_partials/plugin/analytics.html` of your own) stay inert until the visitor allows them, and nothing is requested from their servers before. In the EU, analytics that set cookies or read the device need this consent first (ePrivacy Directive, Art. 5(3), and the GDPR).
+* `"opt-out"` shows the same buttons, but the analytics run until the visitor declines.
+
+The choice is kept in the `cookieconsent_status` cookie for a year. A "Got it!" from an `"info"` banner is no consent: an `"opt-in"` banner asks again. With `"opt-in"` and `"opt-out"`, the banner cannot be closed by scrolling, waiting or a click elsewhere.
+
+Google Analytics gets [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) in basic mode: once the visitor allows analytics, `analytics_storage` is granted and the ad signals (`ad_storage`, `ad_user_data`, `ad_personalization`) are denied before the `config` command. The tracking pixel of Yandex Metrica for browsers without JavaScript is left out, because it cannot wait for a choice.
+
+Visitors can change their mind with the "Cookie settings" button of the library (`content.policy`) or with any link to `#cookie-settings`, for example in the footer or on your privacy page:
+
+```markdown
+[Cookie settings](#cookie-settings)
+```
+
+"Decline" after "Allow" stops Google Analytics on the page (`ga-disable-<ID>` and a consent update) and deletes its cookies (`_ga`, `_gid`, ...) and those of Yandex Metrica (`_ym...`).
+
+{{< admonition note "Your responsibility" >}}
+The theme makes the analytics wait, but whether a banner is needed, and what it must say, depends on your site, its services and the law where you and your visitors live.
+Set `content.message` and `content.link` (with `href` to your privacy policy) to describe what you collect.
+{{< /admonition >}}
 
 ## 4 Multilingual and i18n
 

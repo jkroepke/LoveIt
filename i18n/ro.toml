@@ -146,6 +146,15 @@ other = "De acord"
 [cookieconsentLink]
 other = "Aflați mai multe"
 
+[cookieconsentAllow]
+other = "Permite"
+
+[cookieconsentDeny]
+other = "Refuză"
+
+[cookieconsentPolicy]
+other = "Setări cookie"
+
 [zoomIn]
 other = "Mărește"
 

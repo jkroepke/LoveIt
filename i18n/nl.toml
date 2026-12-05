@@ -147,6 +147,15 @@ other = "Begrepen!"
 [cookieconsentLink]
 other = "Meer informatie"
 
+[cookieconsentAllow]
+other = "Toestaan"
+
+[cookieconsentDeny]
+other = "Weigeren"
+
+[cookieconsentPolicy]
+other = "Cookie-instellingen"
+
 [zoomIn]
 other = "Inzoomen"
 

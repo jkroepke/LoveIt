@@ -145,6 +145,15 @@ other = "Got it!"
 [cookieconsentLink]
 other = "Learn more"
 
+[cookieconsentAllow]
+other = "Allow"
+
+[cookieconsentDeny]
+other = "Decline"
+
+[cookieconsentPolicy]
+other = "Cookie settings"
+
 [zoomIn]
 other = "Zoom in"
 

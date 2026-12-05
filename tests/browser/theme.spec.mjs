@@ -2562,3 +2562,88 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   await page.setViewportSize({ width: 1000, height: 800 });
   expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), 'langs at 1000px').toBeLessThanOrEqual(0);
 });
+
+// The "consent" site: Google Analytics and Yandex Metrica behind an opt-in banner.
+async function consentPage(browser, cookies = []) {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  if (cookies.length) await context.addCookies(cookies.map(cookie => ({ url: 'http://127.0.0.1:48137/', ...cookie })));
+  const requests = [];
+  await context.route(/googletagmanager\.com|mc\.yandex\.ru/, route => {
+    requests.push(route.request().url());
+    route.fulfill({ contentType: 'text/javascript', body: '' });
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  return { context, page, requests, errors };
+}
+
+const consentCookie = async page => (await page.context().cookies()).find(cookie => cookie.name === 'cookieconsent_status')?.value;
+
+test('opt-in consent: analytics load only after Allow and stop after Decline', async ({ browser }) => {
+  const { context, page, requests, errors } = await consentPage(browser, [{ name: '_ga', value: 'GA1.1.1.1' }, { name: '_ga_TEST123', value: 'GS1' }]);
+  await page.goto('/consent/blog/');
+  const banner = page.locator('.cc-window');
+  await expect(banner).toBeVisible();
+  // Decline is a button like Allow, not a lighter link.
+  await expect(banner.locator('.cc-compliance')).not.toHaveClass(/cc-highlight/);
+  await expect(banner.locator('.cc-deny')).toHaveText('Decline');
+  await expect(banner.locator('.cc-allow')).toHaveText('Allow');
+  // Nothing of the analytics ran: no requests, no gtag, no tracking pixel.
+  await expect(page.locator('script[data-cookieconsent="analytics"]')).toHaveCount(3);
+  await expect(page.locator('noscript img[src*="yandex"]')).toHaveCount(0);
+  expect(await page.evaluate(() => typeof window.gtag)).toBe('undefined');
+  expect(requests).toEqual([]);
+
+  await banner.locator('.cc-allow').click();
+  await expect.poll(() => requests.some(url => url.includes('gtag/js?id=G-TEST123'))).toBe(true);
+  await expect.poll(() => requests.some(url => url.includes('mc.yandex.ru/metrika/tag.js'))).toBe(true);
+  await expect(page.locator('script[data-cookieconsent]')).toHaveCount(0);
+  expect(await consentCookie(page)).toBe('allow');
+  // Consent Mode v2 in basic mode: analytics granted, ad features denied, before the config.
+  const commands = await page.evaluate(() => window.dataLayer.map(args => Array.from(args)));
+  expect(commands[0]).toEqual(['consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }]);
+  expect(commands.findIndex(args => args[0] === 'config')).toBeGreaterThan(0);
+
+  // The choice holds on the next page: analytics run at once, the banner stays closed.
+  requests.length = 0;
+  await page.goto('/consent/blog/posts/');
+  await expect.poll(() => requests.some(url => url.includes('gtag/js'))).toBe(true);
+  await expect(banner).toBeHidden();
+
+  // A "#cookie-settings" link opens the banner again; Decline stops Google Analytics and deletes its cookies.
+  await page.evaluate(() => {
+    const $link = document.createElement('a');
+    $link.href = '#cookie-settings';
+    $link.id = 'cookie-settings-link';
+    $link.textContent = 'Cookie settings';
+    document.querySelector('footer').append($link);
+  });
+  await page.locator('#cookie-settings-link').click();
+  await expect(banner).toBeVisible();
+  expect(page.url()).not.toContain('#cookie-settings');
+  await banner.locator('.cc-deny').click();
+  expect(await consentCookie(page)).toBe('deny');
+  expect(await page.evaluate(() => window['ga-disable-G-TEST123'])).toBe(true);
+  expect(await page.evaluate(() => window.dataLayer.map(args => Array.from(args)).at(-1))).toEqual(['consent', 'update', { analytics_storage: 'denied' }]);
+  expect((await context.cookies()).filter(cookie => cookie.name.startsWith('_ga'))).toEqual([]);
+
+  // Declined: the next page runs no analytics.
+  requests.length = 0;
+  await page.goto('/consent/blog/posts/');
+  await expect(page.locator('script[data-cookieconsent="analytics"]')).toHaveCount(3);
+  await expect(banner).toBeHidden();
+  expect(requests).toEqual([]);
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test('opt-in consent: the "Got it!" of the notice is no consent', async ({ browser }) => {
+  const { context, page, requests, errors } = await consentPage(browser, [{ name: 'cookieconsent_status', value: 'dismiss' }]);
+  await page.goto('/consent/blog/');
+  await expect(page.locator('.cc-window')).toBeVisible();
+  expect(await consentCookie(page)).toBeUndefined();
+  expect(requests).toEqual([]);
+  expect(errors).toEqual([]);
+  await context.close();
+});

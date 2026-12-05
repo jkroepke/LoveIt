@@ -146,6 +146,15 @@ other = "Зрозуміло!"
 [cookieconsentLink]
 other = "Дізнатися більше"
 
+[cookieconsentAllow]
+other = "Дозволити"
+
+[cookieconsentDeny]
+other = "Відхилити"
+
+[cookieconsentPolicy]
+other = "Налаштування cookie"
+
 [zoomIn]
 other = "Збільшити"
 

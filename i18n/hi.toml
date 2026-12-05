@@ -146,6 +146,15 @@ other = "समझ गया!"
 [cookieconsentLink]
 other = "और अधिक जानें"
 
+[cookieconsentAllow]
+other = "अनुमति दें"
+
+[cookieconsentDeny]
+other = "अस्वीकार करें"
+
+[cookieconsentPolicy]
+other = "कुकी सेटिंग्स"
+
 [zoomIn]
 other = "ज़ूम इन करें"
 

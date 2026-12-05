@@ -786,12 +786,20 @@
   # Cookie 许可配置
   [params.cookieconsent]
     enable = false
+    # type of the banner, the option "type" of the cookieconsent library ["info", "opt-in", "opt-out"]
+    # with "opt-in" and "opt-out", the analytics scripts wait for the choice of the visitor
+    # 横幅的类型, 即 cookieconsent 库的 "type" 选项 ["info", "opt-in", "opt-out"]
+    # 使用 "opt-in" 和 "opt-out" 时, 网站分析脚本会等待访客的选择
+    type = "info"
     # text strings used for Cookie consent banner
     # 用于 Cookie 许可横幅的文本字符串
     [params.cookieconsent.content]
       message = ""
       dismiss = ""
       link = ""
+      allow = ""
+      deny = ""
+      policy = ""
 
   # CDN config for third-party library files
   # 第三方库文件的 CDN 设置

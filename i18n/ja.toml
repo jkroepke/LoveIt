@@ -145,6 +145,15 @@ other = "OK"
 [cookieconsentLink]
 other = "もっと詳しく"
 
+[cookieconsentAllow]
+other = "許可する"
+
+[cookieconsentDeny]
+other = "拒否する"
+
+[cookieconsentPolicy]
+other = "Cookie の設定"
+
 [zoomIn]
 other = "拡大"
 

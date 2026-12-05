@@ -1,0 +1,19 @@
+{{- /* Cookie Consent type */ -}}
+{{- /* Returns the type of the Cookie Consent banner, the option "type" of the cookieconsent */ -}}
+{{- /* library: "info" (a notice, the default), "opt-in" or "opt-out"; "" when the banner is off. */ -}}
+{{- /* With "opt-in" and "opt-out", the analytics scripts wait for the choice of the visitor. */ -}}
+{{- /* Context: the site. */ -}}
+{{- $type := "" -}}
+{{- with .Params.cookieconsent -}}
+    {{- if .enable -}}
+        {{- $type = "info" -}}
+        {{- $value := .type -}}
+        {{- if in (slice "opt-in" "opt-out") $value -}}
+            {{- $type = $value -}}
+        {{- else if and $value (ne $value "info") -}}
+            {{- warnf "Unknown params.cookieconsent.type \"%v\". \"info\" will be used instead.\n" $value -}}
+            {{- warnf "未知的 params.cookieconsent.type \"%v\". 将使用 \"info\".\n" $value -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $type -}}

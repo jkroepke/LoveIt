@@ -970,11 +970,17 @@ enableEmoji = true
   # {{< version 0.2.7 >}} Cookie 许可配置
   [params.cookieconsent]
     enable = false
+    # {{< version 0.4.3 >}} 横幅的类型 ["info", "opt-in", "opt-out"], 参见下文 "Cookie 许可和网站分析"
+    type = "info"
     # 用于 Cookie 许可横幅的文本字符串
     [params.cookieconsent.content]
       message = ""
       dismiss = ""
       link = ""
+      # {{< version 0.4.3 >}} "opt-in" 和 "opt-out" 的按钮, 以及再次打开横幅的按钮
+      allow = ""
+      deny = ""
+      policy = ""
 
   # {{< version 0.4.3 changed >}} 第三方库文件的 CDN 设置
   [params.cdn]
@@ -1406,6 +1412,33 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 在 `production` 环境中, 它还会链接 `baseURL` 下以[站点地图配置](https://gohugo.io/configuration/sitemap/)中的 `filename` (默认为 `sitemap.xml`) 命名的站点地图.
 爬虫只读取主机根目录下的 `robots.txt`: 如果 `baseURL` 带有路径, 例如 `https://example.org/project/`, 请把规则和 `Sitemap` 行放到主机根目录的 `robots.txt` 中.
 如果要添加你自己的规则, 或者在关闭站点地图后删除 `Sitemap` 行, 把主题的 `layouts/robots.txt` 复制到你项目的 `layouts/robots.txt` 并编辑它.
+
+### 3.6 Cookie 许可和网站分析 {#cookie-consent}
+
+{{< version 0.4.3 >}}
+
+`[params.cookieconsent]` 显示 [cookieconsent](https://github.com/osano/cookieconsent) 库的横幅. 它的 `type` 就是该库的同名选项:
+
+* `"info"` (默认) 只显示一个带有 "Got it!" 按钮的通知. 它不征求同意, `[params.analytics]` 中的网站分析会像以前一样在每个页面上立即加载.
+* `"opt-in"` 用两个外观相同的按钮 "允许" 和 "拒绝" 征求访客的同意. 网站分析脚本 (Google Analytics, Fathom, Plausible, Yandex Metrica, GoatCounter, 以及你自己的 `layouts/_partials/plugin/analytics.html` 中的脚本) 在访客允许之前不会运行, 也不会向它们的服务器发送任何请求. 在欧盟, 设置 Cookie 或读取设备信息的网站分析必须先获得这种同意 (ePrivacy 指令第 5(3) 条和 GDPR).
+* `"opt-out"` 显示同样的按钮, 但网站分析会一直运行, 直到访客拒绝.
+
+访客的选择保存在 `cookieconsent_status` Cookie 中, 有效期一年. `"info"` 横幅的 "Got it!" 不算同意: `"opt-in"` 横幅会再次询问. 对于 `"opt-in"` 和 `"opt-out"`, 滚动, 等待或点击其他地方都不会关闭横幅.
+
+Google Analytics 使用基本模式的 [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent): 访客允许网站分析后, 在 `config` 命令之前授予 `analytics_storage`, 并拒绝广告信号 (`ad_storage`, `ad_user_data`, `ad_personalization`). Yandex Metrica 为没有 JavaScript 的浏览器准备的跟踪像素会被省略, 因为它无法等待访客的选择.
+
+访客可以通过该库的 "Cookie 设置" 按钮 (`content.policy`) 或任何指向 `#cookie-settings` 的链接更改选择, 例如在页脚或隐私政策页面中:
+
+```markdown
+[Cookie 设置](#cookie-settings)
+```
+
+在 "允许" 之后选择 "拒绝" 会停止页面上的 Google Analytics (`ga-disable-<ID>` 和一次许可更新), 并删除它的 Cookie (`_ga`, `_gid`, ...) 以及 Yandex Metrica 的 Cookie (`_ym...`).
+
+{{< admonition note "你的责任" >}}
+主题会让网站分析等待访客的选择, 但是否需要横幅以及横幅必须说明什么, 取决于你的网站, 它使用的服务以及你和访客所在地的法律.
+设置 `content.message` 和 `content.link` (以及指向你的隐私政策的 `href`) 来说明你收集了哪些数据.
+{{< /admonition >}}
 
 ## 4 多语言和 i18n
 

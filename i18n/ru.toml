@@ -146,6 +146,15 @@ other = "Согласен"
 [cookieconsentLink]
 other = "Учить больше"
 
+[cookieconsentAllow]
+other = "Разрешить"
+
+[cookieconsentDeny]
+other = "Отклонить"
+
+[cookieconsentPolicy]
+other = "Настройки cookie"
+
 [zoomIn]
 other = "Увеличить"
 

@@ -146,6 +146,15 @@ other = "Anladım!"
 [cookieconsentLink]
 other = "Daha fazla öğren"
 
+[cookieconsentAllow]
+other = "İzin ver"
+
+[cookieconsentDeny]
+other = "Reddet"
+
+[cookieconsentPolicy]
+other = "Çerez ayarları"
+
 [zoomIn]
 other = "Yakınlaştır"
 

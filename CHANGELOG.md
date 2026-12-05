@@ -17,6 +17,20 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- Consent for analytics: `type = "opt-in"` under `[params.cookieconsent]`, the
+  option of the cookieconsent library, asks visitors with "Allow" and
+  "Decline", two buttons that look the same, and the analytics scripts of
+  `[params.analytics]` (also those of a site's own `plugin/analytics.html`)
+  stay inert until the visitor allows them: nothing is requested from Google,
+  Yandex and the others before. `"opt-out"` runs them until the visitor
+  declines. Google Analytics gets Consent Mode v2 in basic mode
+  (`analytics_storage` granted, the ad signals denied). Any link to
+  `#cookie-settings` opens the banner again; "Decline" after "Allow" stops
+  Google Analytics on the page and deletes the `_ga` and `_ym` cookies. A
+  "Got it!" of the notice is no consent, and only a click decides. The
+  default stays `"info"`, the notice, which changes nothing. New translation
+  strings `cookieconsentAllow`, `cookieconsentDeny` and `cookieconsentPolicy`
+  in every language.
 - Featured image caption: `featuredImageCaption` in the front matter of a
   post shows a caption under its featured image, in inline Markdown, for
   example the credit of a photo with links to the photographer and the

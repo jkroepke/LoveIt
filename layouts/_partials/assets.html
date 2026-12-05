@@ -253,14 +253,23 @@
 {{- end -}}
 
 {{- /* Cookie Consent */ -}}
-{{- if .Site.Params.cookieconsent | and .Site.Params.cookieconsent.enable -}}
+{{- $consentType := partialCached "function/cookieconsent.html" .Site .Site.Language.Lang -}}
+{{- with $consentType -}}
     {{- $source := $cdn.cookieconsentCSS | default "lib/cookieconsent/cookieconsent.min.css" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
+    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" $.Scratch "Data" | partial "scratch/style.html" -}}
     {{- $source := $cdn.cookieconsentJS | default "lib/cookieconsent/cookieconsent.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" $.Scratch "Data" | partial "scratch/script.html" -}}
     {{- $cookieconsentConfig := dict "popup" (dict "background" "#1aa3ff") "button" (dict "background" "#f0f0f0") | dict "theme" "edgeless" "palette" -}}
-    {{- $cookieconsentConfig = .Site.Params.cookieconsent | merge $cookieconsentConfig -}}
-    {{- $cookieconsentConfig = dict "message" ($cookieconsentConfig.content.message | default (T "cookieconsentMessage")) "dismiss" ($cookieconsentConfig.content.dismiss | default (T "cookieconsentDismiss")) "link" ($cookieconsentConfig.content.link | default (T "cookieconsentLink")) | dict "content" | merge $cookieconsentConfig -}}
+    {{- $cookieconsentConfig = $.Site.Params.cookieconsent | merge $cookieconsentConfig -}}
+    {{- $content := $cookieconsentConfig.content | default dict -}}
+    {{- $content = dict "message" ($content.message | default (T "cookieconsentMessage")) "dismiss" ($content.dismiss | default (T "cookieconsentDismiss")) "link" ($content.link | default (T "cookieconsentLink")) "allow" ($content.allow | default (T "cookieconsentAllow")) "deny" ($content.deny | default (T "cookieconsentDeny")) "policy" ($content.policy | default (T "cookieconsentPolicy")) -}}
+    {{- $cookieconsentConfig = dict "content" $content "type" . | merge $cookieconsentConfig -}}
+    {{- if ne . "info" -}}
+        {{- /* A choice needs a click: scrolling, waiting or a click elsewhere does not accept. */ -}}
+        {{- /* "Decline" is a button like "Allow", not a lighter link (the "cc-highlight" layout). */ -}}
+        {{- $compliance := dict "opt-in" `<div class="cc-compliance">{{deny}}{{allow}}</div>` "opt-out" `<div class="cc-compliance">{{deny}}{{allow}}</div>` -}}
+        {{- $cookieconsentConfig = dict "dismissOnScroll" false "dismissOnTimeout" false "dismissOnWindowClick" false "compliance" $compliance | merge $cookieconsentConfig -}}
+    {{- end -}}
     {{- $config = $cookieconsentConfig | dict "cookieconsent" | merge $config -}}
 {{- end -}}
 
@@ -314,4 +323,11 @@
     {{- partial "plugin/script.html" . -}}
 {{- end -}}
 
-{{- partial "plugin/analytics.html" . -}}
+{{- /* With an "opt-in" or "opt-out" banner, the analytics scripts are inert (type="text/plain") */ -}}
+{{- /* until the visitor allows them; the consent feature (assets/js/features/consent.js) runs them */ -}}
+{{- /* then. A tracking pixel in <noscript> cannot wait and is left out. */ -}}
+{{- $analytics := partial "plugin/analytics.html" . -}}
+{{- if in (slice "opt-in" "opt-out") $consentType -}}
+    {{- $analytics = $analytics | replaceRE `(?s)<noscript\b.*?</noscript>` "" | replaceRE `(<script\b[^>]*?\s)type=` "${1}data-type=" | replaceRE `<script\b` `<script type="text/plain" data-cookieconsent="analytics"` | safeHTML -}}
+{{- end -}}
+{{- $analytics -}}

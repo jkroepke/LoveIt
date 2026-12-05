@@ -211,6 +211,15 @@ other = "Zgodzić się"
 
 [cookieconsentLink]
 other = "Ucz się więcej"
+
+[cookieconsentAllow]
+other = "Zezwól"
+
+[cookieconsentDeny]
+other = "Odrzuć"
+
+[cookieconsentPolicy]
+other = "Ustawienia plików cookie"
 # === posts/single.html ===
 
 # === 404.html ===

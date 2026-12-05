@@ -146,6 +146,15 @@ other = "同意"
 [cookieconsentLink]
 other = "了解更多"
 
+[cookieconsentAllow]
+other = "允許"
+
+[cookieconsentDeny]
+other = "拒絕"
+
+[cookieconsentPolicy]
+other = "Cookie 設定"
+
 [zoomIn]
 other = "放大"
 

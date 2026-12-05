@@ -146,6 +146,15 @@ other = "Entenc!"
 [cookieconsentLink]
 other = "Més informació"
 
+[cookieconsentAllow]
+other = "Permet"
+
+[cookieconsentDeny]
+other = "Rebutja"
+
+[cookieconsentPolicy]
+other = "Configuració de les galetes"
+
 [zoomIn]
 other = "Amplia"
 

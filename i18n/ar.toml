@@ -146,6 +146,15 @@ other = "حسنًا"
 [cookieconsentLink]
 other = "معرفة المزيد"
 
+[cookieconsentAllow]
+other = "السماح"
+
+[cookieconsentDeny]
+other = "رفض"
+
+[cookieconsentPolicy]
+other = "إعدادات ملفات تعريف الارتباط"
+
 [zoomIn]
 other = "تكبير"
 

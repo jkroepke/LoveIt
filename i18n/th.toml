@@ -146,6 +146,15 @@ other = "เข้าใจแล้ว!"
 [cookieconsentLink]
 other = "เรียนรู้เพิ่มเติม"
 
+[cookieconsentAllow]
+other = "อนุญาต"
+
+[cookieconsentDeny]
+other = "ปฏิเสธ"
+
+[cookieconsentPolicy]
+other = "การตั้งค่าคุกกี้"
+
 [zoomIn]
 other = "ขยาย"
 

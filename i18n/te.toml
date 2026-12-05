@@ -147,6 +147,15 @@ other = "అర్థమైంది"
 [cookieconsentLink]
 other = "మరింత తెలుసుకోండి"
 
+[cookieconsentAllow]
+other = "అనుమతించు"
+
+[cookieconsentDeny]
+other = "తిరస్కరించు"
+
+[cookieconsentPolicy]
+other = "కుకీ సెట్టింగ్‌లు"
+
 [zoomIn]
 other = "జూమ్ ఇన్ చేయండి"
 

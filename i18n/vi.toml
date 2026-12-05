@@ -146,6 +146,15 @@ other = "Đã hiểu!"
 [cookieconsentLink]
 other = "Tìm hiểu thêm"
 
+[cookieconsentAllow]
+other = "Cho phép"
+
+[cookieconsentDeny]
+other = "Từ chối"
+
+[cookieconsentPolicy]
+other = "Cài đặt cookie"
+
 [zoomIn]
 other = "Phóng to"
 

@@ -146,6 +146,15 @@ other = "Договорити се"
 [cookieconsentLink]
 other = "Сазнајте више"
 
+[cookieconsentAllow]
+other = "Дозволи"
+
+[cookieconsentDeny]
+other = "Одбиј"
+
+[cookieconsentPolicy]
+other = "Подешавања колачића"
+
 [zoomIn]
 other = "Увећај"
 

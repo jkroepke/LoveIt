@@ -146,6 +146,15 @@ other = "Aceita"
 [cookieconsentLink]
 other = "Saber mais"
 
+[cookieconsentAllow]
+other = "Permitir"
+
+[cookieconsentDeny]
+other = "Recusar"
+
+[cookieconsentPolicy]
+other = "Configurações de cookies"
+
 [zoomIn]
 other = "Aumentar zoom"
 

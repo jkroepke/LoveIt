@@ -146,6 +146,15 @@ other = "Mengerti!"
 [cookieconsentLink]
 other = "Pelajari lebih lanjut"
 
+[cookieconsentAllow]
+other = "Izinkan"
+
+[cookieconsentDeny]
+other = "Tolak"
+
+[cookieconsentPolicy]
+other = "Pengaturan cookie"
+
 [zoomIn]
 other = "Perbesar"
 

@@ -146,6 +146,15 @@ other = "Jag förstår!"
 [cookieconsentLink]
 other = "Läs mer"
 
+[cookieconsentAllow]
+other = "Tillåt"
+
+[cookieconsentDeny]
+other = "Avböj"
+
+[cookieconsentPolicy]
+other = "Cookieinställningar"
+
 [zoomIn]
 other = "Zooma in"
 

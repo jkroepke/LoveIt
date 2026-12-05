@@ -15,18 +15,26 @@ const configs = [path.join(root, 'exampleSite/hugo.toml'), path.join(root, 'test
 const { version } = await getHugo();
 const [, major, minor] = version.match(/v(\d+)\.(\d+)\./);
 if (Number(major) === 0 && Number(minor) < 158) configs.push(path.join(root, 'exampleSite/config-legacy.toml'));
-for (const engine of ['fuse', 'pagefind', 'algolia']) {
-  rmSync(path.join(root, 'build/resources', engine), { recursive: true, force: true });
-  rmSync(path.join(root, 'build/browser', engine), { recursive: true, force: true });
+// Each site: its name (the first segment of its URLs), its search engine and its extra config.
+// "consent" puts Google Analytics and Yandex Metrica behind an opt-in Cookie Consent banner.
+const sites = [
+  ['fuse', 'fuse'],
+  ['pagefind', 'pagefind'],
+  ['algolia', 'algolia'],
+  ['consent', 'fuse', [path.join(root, 'tests/fixtures/consent.toml')]],
+];
+for (const [name, engine, extra = []] of sites) {
+  rmSync(path.join(root, 'build/resources', name), { recursive: true, force: true });
+  rmSync(path.join(root, 'build/browser', name), { recursive: true, force: true });
   execFileSync(process.execPath, [path.join(root, 'scripts/hugo.mjs'), 'build',
-    '--source', source, '--config', configs.join(','),
-    '--destination', path.join(root, 'build/browser', engine),
-    '--baseURL', `http://127.0.0.1:48137/${engine}/blog/`,
+    '--source', source, '--config', [...configs, ...extra].join(','),
+    '--destination', path.join(root, 'build/browser', name),
+    '--baseURL', `http://127.0.0.1:48137/${name}/blog/`,
     '--environment', 'production', '--minify', '--panicOnWarning', '--noBuildLock',
   ], {
     cwd: root, stdio: 'inherit', env: {
       ...process.env, LOVEIT_SEARCH: engine,
-      HUGO_RESOURCEDIR: path.join(root, 'build/resources', engine),
+      HUGO_RESOURCEDIR: path.join(root, 'build/resources', name),
     },
   });
 }

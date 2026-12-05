@@ -7,6 +7,8 @@
         {{- warnf "Google Analytics 4 (GA4) replaced Google Universal Analytics (UA) effective 1 July 2023. See https://support.google.com/analytics/answer/11583528. Create a GA4 property and data stream, then replace the Google Analytics ID in your site configuration with the new value." -}}
     {{- else -}}
         {{- $respectDoNotTrack := $analytics.google.respectDoNotTrack | default site.Config.Privacy.GoogleAnalytics.RespectDoNotTrack -}}
+        {{- /* Behind an "opt-in" or "opt-out" banner, this runs only once the visitor allows analytics. */ -}}
+        {{- $consent := in (slice "opt-in" "opt-out") (partialCached "function/cookieconsent.html" site site.Language.Lang) -}}
         <script>
             var doNotTrack = false;
             if ({{ $respectDoNotTrack }}) {
@@ -16,6 +18,10 @@
             if (!doNotTrack) {
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
+                {{- if $consent }}
+                // Consent Mode v2, basic: analytics only, no ad features.
+                gtag('consent', 'default', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+                {{- end }}
                 gtag('js', new Date());
                 gtag('config', '{{ . }}');
             }

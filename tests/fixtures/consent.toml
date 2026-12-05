@@ -1,0 +1,8 @@
+# Analytics behind an opt-in Cookie Consent banner (the "consent" site of scripts/build-fixtures.mjs).
+[params.analytics.google]
+id = "G-TEST123"
+[params.analytics.yandexMetrica]
+id = "12345"
+[params.cookieconsent]
+enable = true
+type = "opt-in"
